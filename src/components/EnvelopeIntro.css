@@ -1,0 +1,908 @@
+.envelope-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 24px;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 252, 252, 0.85) 0%,
+    rgba(254, 241, 243, 0.65) 100%
+  );
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.envelope-stage.phase-settling {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.envelope-ambient-glow {
+  position: absolute;
+  width: min(84vw, 760px);
+  height: min(84vw, 760px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(250, 218, 224, 0.34) 0%,
+    rgba(255, 248, 249, 0) 68%
+  );
+  transform: translate3d(calc(var(--px, 0) * -28px), calc(var(--py, 0) * -24px), 0);
+  transition: transform 0.25s ease-out;
+  pointer-events: none;
+}
+
+.sunlight-rays-layer {
+  position: absolute;
+  inset: -15%;
+  background: conic-gradient(
+    from 215deg at 32% 18%,
+    rgba(255, 248, 236, 0) 0deg,
+    rgba(255, 244, 226, 0.32) 18deg,
+    rgba(255, 248, 236, 0) 36deg,
+    rgba(248, 214, 218, 0.2) 56deg,
+    rgba(255, 248, 236, 0) 76deg
+  );
+  transform: translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -16px), 0);
+  transition: transform 0.3s ease-out;
+  pointer-events: none;
+}
+
+/* 4D Drifting Rose Petals */
+.petals-4d-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  transform: translate3d(calc(var(--px, 0) * 24px), calc(var(--py, 0) * 18px), 0);
+  transition: transform 0.22s ease-out;
+}
+
+.rose-petal {
+  position: absolute;
+  width: 18px;
+  height: 14px;
+  border-radius: 65% 35% 70% 30% / 60% 40% 60% 40%;
+  background: linear-gradient(135deg, rgba(244, 184, 194, 0.72), rgba(219, 134, 150, 0.52));
+  box-shadow: 0 4px 10px rgba(154, 72, 92, 0.14);
+  animation: petalDrift 11s ease-in-out infinite;
+}
+
+.rose-petal.p-1 {
+  top: 14%;
+  left: 18%;
+}
+.rose-petal.p-2 {
+  top: 26%;
+  right: 16%;
+  width: 14px;
+  height: 11px;
+  animation-delay: -2.4s;
+}
+.rose-petal.p-3 {
+  bottom: 22%;
+  left: 15%;
+  animation-delay: -5.1s;
+}
+.rose-petal.p-4 {
+  bottom: 18%;
+  right: 20%;
+  width: 20px;
+  height: 15px;
+  animation-delay: -3.6s;
+}
+.rose-petal.p-5 {
+  top: 48%;
+  left: 8%;
+  width: 12px;
+  height: 10px;
+  animation-delay: -7.2s;
+}
+
+@keyframes petalDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(12deg);
+  }
+  50% {
+    transform: translate3d(16px, 24px, 0) rotate(56deg);
+  }
+}
+
+.intro-header {
+  text-align: center;
+  z-index: 5;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.intro-header.is-hidden {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+.intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8c6356;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.intro-heading {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.25rem, 5vw, 3.35rem);
+  font-weight: 600;
+  font-style: italic;
+  color: #3a2721;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.intro-subline {
+  margin: 6px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.1rem, 2.2vw, 1.38rem);
+  color: #7d5b4f;
+}
+
+/* Main 3D Envelope Rig */
+.envelope-rig {
+  position: relative;
+  width: min(86vw, 430px);
+  aspect-ratio: 420 / 292;
+  perspective: 1600px;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: perspective(1400px) rotateZ(-2deg);
+  user-select: none;
+  z-index: 6;
+}
+
+.envelope-rig.is-clickable {
+  cursor: pointer;
+  animation: gentleFloat 4.8s ease-in-out infinite;
+}
+
+.envelope-rig.is-clickable:focus-visible {
+  outline: 2px solid #b55b62;
+  outline-offset: 12px;
+  border-radius: 14px;
+}
+
+/* Envelope moves slightly downward as contents emerge straight UP out of the opening */
+.phase-unsealing .envelope-rig,
+.phase-sliding .envelope-rig {
+  transform: perspective(1400px) rotateZ(0deg) translateY(58px);
+}
+
+.phase-fanned .envelope-rig,
+.phase-settling .envelope-rig {
+  transform: perspective(1400px) rotateZ(0deg) translateY(82px);
+}
+
+.envelope-shadow {
+  position: absolute;
+  inset: 14px 14px -18px;
+  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(64, 44, 34, 0.25) 0%,
+    rgba(64, 44, 34, 0.08) 55%,
+    rgba(64, 44, 34, 0) 78%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+/* 1. Frosted Vellum Back Wall */
+.vellum-back-wall {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(
+    145deg,
+    rgba(214, 232, 239, 0.88),
+    rgba(186, 213, 224, 0.78)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 40px rgba(56, 46, 42, 0.14),
+    inset 0 1px 12px rgba(255, 255, 255, 0.58);
+  z-index: 1;
+}
+
+.vellum-inner-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.24;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 0.7px, transparent 0.7px);
+  background-size: 9px 9px;
+}
+
+/* 2. Top Flap */
+.vellum-top-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 63.3%;
+  transform-origin: 50% 0%;
+  transform: rotateX(0deg);
+  z-index: 7;
+  transition: transform 0.62s cubic-bezier(0.32, 0.08, 0.24, 1), z-index 0s linear 0.22s;
+  filter: drop-shadow(0 6px 10px rgba(68, 52, 46, 0.15));
+  pointer-events: none;
+}
+
+.vellum-flap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.phase-unsealing .vellum-top-flap,
+.phase-sliding .vellum-top-flap,
+.phase-fanned .vellum-top-flap,
+.phase-settling .vellum-top-flap {
+  transform: rotateX(178deg);
+  z-index: 2;
+  filter: drop-shadow(0 -3px 8px rgba(68, 52, 46, 0.1));
+}
+
+/* 3. Pocket Contents Slot */
+.envelope-pocket-slot {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 8%;
+  bottom: 8%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  /* Clips bottom at the pocket bottom edge while allowing upward emergence */
+  clip-path: inset(-200% -90% 0% -90%);
+}
+
+.phase-sliding .envelope-pocket-slot {
+  z-index: 4;
+}
+
+/* Once the diary & cards have cleared the top lip, bring them cleanly in front */
+.phase-fanned .envelope-pocket-slot,
+.phase-settling .envelope-pocket-slot {
+  clip-path: none;
+  z-index: 25;
+}
+
+/* 4. Front Translucent Vellum Pocket */
+.vellum-front-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.78),
+    inset 1px 0 0 rgba(255, 255, 255, 0.6),
+    inset -1px 0 0 rgba(255, 255, 255, 0.6);
+  transition: opacity 0.45s ease;
+}
+
+.phase-fanned .vellum-front-pocket {
+  opacity: 0.92;
+}
+
+.vellum-pocket-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vellum-pocket-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+}
+
+/* TRUE 3D HARDCOVER DIARY INSIDE & EMERGING */
+.emerging-diary-3d {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 3 / 3.9;
+  transform-style: preserve-3d;
+  transform: translateY(24%) rotateY(0deg) rotateX(0deg) scale(0.84);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.phase-sliding .emerging-diary-3d {
+  /* Slides straight UP clear out of the pocket top opening! */
+  transform: translateY(-104%) rotateZ(-1deg) rotateY(-8deg) rotateX(4deg) scale(0.95);
+}
+
+.phase-fanned .emerging-diary-3d {
+  /* Gently glides forward in front of the open envelope */
+  transform: translateY(-64%) rotateZ(-2.5deg) rotateY(-14deg) rotateX(6deg) scale(1);
+}
+
+.phase-settling .emerging-diary-3d {
+  transform: translateY(-48%) rotateZ(-1.5deg) rotateY(-6deg) rotateX(4deg) scale(1.02);
+}
+
+/* 3D Spine */
+.diary-3d-spine {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 22px;
+  background: linear-gradient(90deg, #964f5f 0%, #c47686 55%, #9f5666 100%);
+  transform-origin: left center;
+  transform: rotateY(-90deg) translateX(-11px);
+  border-radius: 3px 0 0 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  box-shadow: inset 0 0 6px rgba(56, 20, 28, 0.28);
+}
+
+.spine-band {
+  width: 100%;
+  height: 3px;
+  background: rgba(252, 229, 192, 0.55);
+}
+
+/* 3D Layered Cream Pages Edge (Right & Bottom Thickness) */
+.diary-3d-pages-right {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: 2px;
+  width: 20px;
+  transform-origin: right center;
+  transform: rotateY(90deg) translateX(10px);
+  background: repeating-linear-gradient(
+    90deg,
+    #f9f1e4 0px,
+    #e6d6c3 1.5px,
+    #fffaf2 3px
+  );
+  box-shadow: inset 0 0 8px rgba(84, 58, 42, 0.16);
+}
+
+.diary-3d-pages-bottom {
+  position: absolute;
+  left: 6px;
+  right: 4px;
+  bottom: 3px;
+  height: 20px;
+  transform-origin: center bottom;
+  transform: rotateX(-90deg) translateY(10px);
+  background: repeating-linear-gradient(
+    0deg,
+    #f7eee0 0px,
+    #e3d3bf 1.5px,
+    #fffaf2 3px
+  );
+}
+
+.diary-3d-back-board {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  background: #ad6171;
+  transform: translateZ(-11px);
+  box-shadow: 0 24px 48px rgba(48, 26, 30, 0.34);
+}
+
+/* Front Hardcover Board — Soft Blush Pink */
+.diary-3d-front-cover {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(10px);
+  border-radius: 4px 12px 12px 4px;
+  background: radial-gradient(circle at 25% 20%, rgba(255, 232, 237, 0.36), transparent 55%),
+    linear-gradient(155deg, #f3bec9 0%, #de94a5 54%, #c57588 100%);
+  padding: 13px;
+  display: flex;
+  border: 1px solid rgba(255, 244, 246, 0.6);
+  box-shadow: inset 9px 0 16px rgba(102, 42, 54, 0.16),
+    inset -1px 1px 2px rgba(255, 250, 252, 0.48),
+    0 14px 32px rgba(56, 24, 32, 0.24);
+}
+
+.diary-3d-front-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.045) 0px,
+      rgba(255, 255, 255, 0.045) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.035) 0px,
+      rgba(0, 0, 0, 0.035) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  pointer-events: none;
+}
+
+.diary-cover-foil-frame {
+  flex: 1;
+  border: 1.2px solid rgba(248, 224, 184, 0.6);
+  border-radius: 7px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #fdf6ec;
+}
+
+.emerging-vol {
+  font-size: 0.52rem;
+  letter-spacing: 0.22em;
+  color: rgba(253, 246, 236, 0.85);
+}
+
+.emerging-title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1rem, 2.5vw, 1.38rem);
+  font-weight: 600;
+  line-height: 1.08;
+  color: #fffaf2;
+}
+
+.emerging-subtitle {
+  margin: 2px 0 0;
+  font-family: 'Caveat', cursive;
+  font-size: 0.88rem;
+  color: #fcebd9;
+}
+
+.emerging-embossed-emblem {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 236, 214, 0.62);
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 244, 246, 0.2),
+    rgba(180, 92, 112, 0.14)
+  );
+  box-shadow: inset 0 1px 6px rgba(255, 245, 238, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fff6f2;
+}
+
+.emerging-emblem-heart {
+  font-size: 1.45rem;
+  line-height: 1;
+  color: #ffe9df;
+}
+
+.emerging-emblem-label {
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.emerging-footer-mark {
+  font-size: 0.54rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 238, 0.82);
+}
+
+/* Left Keepsake Mini Card + Starburst Cutout */
+.keepsake-left-slip {
+  position: absolute;
+  left: 6%;
+  bottom: 24%;
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translate(12%, 22%) rotate(-2deg) scale(0.8);
+  opacity: 0;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  z-index: 6;
+}
+
+.phase-sliding .keepsake-left-slip {
+  opacity: 1;
+  transform: translate(-10%, -115%) rotate(-8deg) scale(0.94);
+}
+
+.phase-fanned .keepsake-left-slip {
+  opacity: 1;
+  transform: translate(-48%, -66%) rotate(-13deg) scale(1);
+}
+
+.phase-settling .keepsake-left-slip {
+  opacity: 0;
+  transform: translate(0%, -44%) rotate(-4deg) scale(0.86);
+}
+
+.slip-starburst {
+  position: absolute;
+  top: -22%;
+  left: -24%;
+  width: 48%;
+  height: 48%;
+  background: #879e7c;
+  clip-path: polygon(
+    50% 0%,
+    61% 31%,
+    95% 15%,
+    71% 45%,
+    100% 68%,
+    65% 69%,
+    76% 100%,
+    48% 75%,
+    18% 96%,
+    32% 64%,
+    0% 56%,
+    34% 40%,
+    14% 12%,
+    44% 29%
+  );
+  transform: rotate(-10deg);
+}
+
+.slip-mini-card {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #f8d8dc, #eab4bc);
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 18px rgba(64, 40, 36, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #6b2f38;
+}
+
+.slip-mini-script {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.slip-mini-sub {
+  font-family: 'Caveat', cursive;
+  font-size: 0.92rem;
+}
+
+/* Right Tall Bookmark Strip */
+.keepsake-right-bookmark {
+  position: absolute;
+  right: 8%;
+  top: 8%;
+  width: 21%;
+  height: 82%;
+  transform: translate(-10%, 22%) rotate(2deg) scale(0.86);
+  opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  z-index: 4;
+}
+
+.phase-sliding .keepsake-right-bookmark {
+  opacity: 1;
+  transform: translate(10%, -106%) rotate(5deg) scale(0.95);
+}
+
+.phase-fanned .keepsake-right-bookmark {
+  opacity: 1;
+  transform: translate(46%, -52%) rotate(9deg) scale(1);
+}
+
+.phase-settling .keepsake-right-bookmark {
+  opacity: 0;
+  transform: translate(0%, -38%) rotate(2deg) scale(0.86);
+}
+
+.bookmark-ribbon-hole {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f6efe4;
+  margin: 0 auto -16px;
+  position: relative;
+  z-index: 2;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.bookmark-body {
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(165deg, #df7f73 0%, #c8645a 100%);
+  border: 1px solid rgba(255, 245, 238, 0.55);
+  box-shadow: 0 10px 22px rgba(64, 38, 32, 0.24);
+  padding: 22px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff6ef;
+  text-align: center;
+}
+
+.bookmark-script {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.25rem;
+  transform: rotate(-4deg);
+}
+
+.bookmark-detail {
+  font-size: 0.46rem;
+  letter-spacing: 0.16em;
+  opacity: 0.88;
+}
+
+.bookmark-date {
+  font-family: 'Caveat', cursive;
+  font-size: 0.85rem;
+}
+
+.bookmark-star {
+  font-size: 1.15rem;
+  color: #fae09b;
+}
+
+/* Pressed Flower Sprig & Funky Spring Animation on Envelope */
+.envelope-flower-sprig {
+  position: absolute;
+  left: calc(50% + 14px);
+  top: calc(56% - 58px);
+  width: 82px;
+  height: 82px;
+  z-index: 8;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 10px rgba(72, 38, 44, 0.18));
+  transform-origin: 20% 80%;
+  animation: flowerFunkySway 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  transition: transform 0.55s cubic-bezier(0.34, 1.7, 0.64, 1), opacity 0.4s ease;
+}
+
+.envelope-rig.is-clickable:hover .envelope-flower-sprig {
+  transform: rotate(14deg) scale(1.14);
+}
+
+.envelope-rig.is-clickable:hover .wax-seal-medallion {
+  transform: translate(-50%, -52%) scale(1.08) rotate(5deg);
+}
+
+.phase-unsealing .envelope-flower-sprig,
+.phase-sliding .envelope-flower-sprig,
+.phase-fanned .envelope-flower-sprig,
+.phase-settling .envelope-flower-sprig {
+  transform: translate(38px, -46px) rotate(42deg) scale(1.25);
+  opacity: 0;
+}
+
+@keyframes flowerFunkySway {
+  0%,
+  100% {
+    transform: rotate(-4deg) scale(1);
+  }
+  30% {
+    transform: rotate(7deg) scale(1.05);
+  }
+  65% {
+    transform: rotate(-2deg) scale(0.98);
+  }
+}
+
+/* Crimson Wax Seal */
+.wax-seal-medallion {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+}
+
+.wax-seal-outer {
+  width: 58px;
+  height: 58px;
+  border-radius: 50% 47% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #d45b63 0%, #a5333d 65%, #791d27 100%);
+  box-shadow: 0 7px 16px rgba(74, 21, 28, 0.38),
+    inset 0 2px 4px rgba(255, 204, 208, 0.38);
+  display: grid;
+  place-items: center;
+  transform: rotate(-6deg);
+}
+
+.wax-seal-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 216, 216, 0.4);
+  background: radial-gradient(circle at 40% 35%, #b63d47, #8b242e);
+  display: grid;
+  place-items: center;
+  color: #fce7df;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(58, 12, 16, 0.5);
+}
+
+.phase-unsealing .wax-seal-medallion,
+.phase-sliding .wax-seal-medallion,
+.phase-fanned .wax-seal-medallion,
+.phase-settling .wax-seal-medallion {
+  transform: translate(-50%, -90%) scale(1.25);
+  opacity: 0;
+}
+
+/* Footer Open Prompt */
+.intro-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.intro-footer.is-hidden {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+.open-prompt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 114, 96, 0.28);
+  background: rgba(255, 250, 243, 0.9);
+  color: #4f3a32;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(74, 52, 42, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.open-prompt-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(74, 52, 42, 0.18);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b54852;
+  box-shadow: 0 0 0 0 rgba(181, 72, 82, 0.5);
+  animation: pulseRing 2s infinite;
+}
+
+.skip-intro-link {
+  background: none;
+  border: none;
+  color: #8c7063;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 8px;
+}
+
+.skip-intro-link:hover {
+  color: #4f3a32;
+}
+
+/* Intro Music Pill */
+.intro-music-pill {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(168, 86, 100, 0.28);
+  background: rgba(255, 250, 246, 0.88);
+  color: #5e343c;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(68, 38, 42, 0.1);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.intro-music-pill:hover {
+  transform: translateY(-1px);
+  background: #fffdfb;
+}
+
+.intro-music-pill.is-playing {
+  border-color: rgba(176, 66, 84, 0.42);
+  color: #8f3142;
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: perspective(1400px) rotateZ(-2deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1400px) rotateZ(-1.3deg) translateY(-7px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(181, 72, 82, 0.48);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(181, 72, 82, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(181, 72, 82, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-rig.is-clickable,
+  .pulse-dot {
+    animation: none;
+  }
+  .envelope-stage,
+  .envelope-rig,
+  .vellum-top-flap,
+  .emerging-diary-3d,
+  .keepsake-left-slip,
+  .keepsake-right-bookmark,
+  .wax-seal-medallion {
+    transition-duration: 0.08s !important;
+  }
+}

@@ -1,0 +1,568 @@
+.flipbook-stage {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 16px 20px;
+  min-height: 0;
+  animation: bookRevealFade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bookRevealFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.flipbook-desk-wrapper {
+  width: 100%;
+  max-width: 1460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2vw, 28px);
+  perspective: 1350px;
+}
+
+/* Continuous smooth float wrapper (preserve-3d keeps real 3D foreshortening!) */
+.book-float-carrier {
+  transform-style: preserve-3d;
+  animation: bookGentleFloat 6s ease-in-out infinite;
+}
+
+@keyframes bookGentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 3D Book Rig — realistic tabletop 3D angle & responsive sizing */
+.book-3d-rig {
+  position: relative;
+  width: min(72vw, 820px);
+  height: min(60vh, 540px);
+  min-height: 360px;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Closed Cover: bold 3D angle showing spine + thick stacked pages */
+.book-3d-rig.is-closed-cover {
+  transform: translateX(-25%) rotateY(-20deg) rotateX(14deg) rotateZ(-3deg);
+}
+
+/* Open Spread: realistic angled 3D book sitting/floating on desk */
+.book-3d-rig.is-open-spread {
+  transform: translateX(0%) rotateX(15deg) rotateY(-4deg) rotateZ(-2.6deg);
+}
+
+.book-hardcover-back {
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  width: calc(50% + 8px);
+  background: linear-gradient(155deg, #df9aa9 0%, #c16f82 100%);
+  box-shadow: 0 24px 48px rgba(58, 26, 32, 0.28);
+  transform: translateZ(-22px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.book-hardcover-back.is-left {
+  left: -7px;
+  border-radius: 12px 3px 3px 12px;
+}
+
+.book-hardcover-back.is-right {
+  right: -7px;
+  border-radius: 3px 12px 12px 3px;
+}
+
+.book-ribbon-bookmark {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  width: 14px;
+  height: 30px;
+  transform: translateX(-30%) rotate(-4deg);
+  background: linear-gradient(180deg, #b84a54 0%, #8d2c36 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: 0 6px 12px rgba(56, 24, 24, 0.28);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.book-ambient-shadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: -18px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(62, 41, 31, 0.25) 0%,
+    rgba(62, 41, 31, 0.08) 55%,
+    rgba(62, 41, 31, 0) 78%
+  );
+  filter: blur(10px);
+  pointer-events: none;
+  transition: left 0.65s ease;
+}
+
+.is-closed-cover .book-ambient-shadow {
+  left: 48%;
+}
+
+/* True 3D Extruded Spine Wall (Closed Cover Left Side) */
+.book-3d-spine-wall {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 24px;
+  transform-origin: left center;
+  transform: translateZ(1px) rotateY(-90deg);
+  background: linear-gradient(90deg, #a85467 0%, #ce7e90 55%, #b56174 100%);
+  border-radius: 4px 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  box-shadow: inset 0 0 8px rgba(58, 20, 28, 0.28);
+  pointer-events: none;
+}
+
+.spine-rib {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 232, 202, 0.55);
+}
+
+/* True 3D Extruded Stacked Cream Pages (Left, Right, Bottom Thickness) */
+.book-3d-pages-wall {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 22px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.book-3d-pages-wall.is-right {
+  right: 0;
+  transform-origin: right center;
+  transform: translateZ(1px) rotateY(90deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #f9f0e2 0px,
+    #e4d3be 1.5px,
+    #fffaf2 3px
+  );
+  box-shadow: inset 0 0 10px rgba(78, 52, 38, 0.16);
+}
+
+.book-3d-pages-wall.is-left {
+  left: 0;
+  transform-origin: left center;
+  transform: translateZ(1px) rotateY(-90deg);
+  background: repeating-linear-gradient(
+    90deg,
+    #f9f0e2 0px,
+    #e4d3be 1.5px,
+    #fffaf2 3px
+  );
+  box-shadow: inset 0 0 10px rgba(78, 52, 38, 0.16);
+}
+
+.book-3d-pages-bottom {
+  position: absolute;
+  bottom: 0;
+  height: 22px;
+  width: 50%;
+  transform-origin: center bottom;
+  transform: translateZ(1px) rotateX(-90deg);
+  background: repeating-linear-gradient(
+    0deg,
+    #f7ecdd 0px,
+    #e1cfba 1.5px,
+    #fff9f0 3px
+  );
+  box-shadow: inset 0 0 10px rgba(78, 52, 38, 0.18);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.book-3d-pages-bottom.is-left {
+  left: 0;
+}
+
+.book-3d-pages-bottom.is-right {
+  right: 0;
+}
+
+/* Stitched Central Spine — soft blush-pink linen spine */
+.book-central-spine {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 22px;
+  transform: translateX(-50%) translateZ(2px);
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    #b66577 0%,
+    #d68d9e 50%,
+    #a9596b 100%
+  );
+  box-shadow: 0 6px 18px rgba(48, 24, 30, 0.24);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.is-closed-cover .book-central-spine {
+  width: 14px;
+  transform: translateX(-7px) translateZ(2px);
+}
+
+.spine-stitching {
+  position: absolute;
+  inset: 14px 4px;
+  border-left: 1px dashed rgba(255, 242, 224, 0.35);
+  border-right: 1px dashed rgba(255, 242, 224, 0.22);
+}
+
+/* Open Pages with Real 3D V-Gutter Angle Toward the Spine */
+.book-slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  z-index: 5;
+}
+
+.slot-left {
+  left: 0;
+  transform-origin: right center;
+  transform: translateZ(2px) rotateY(7deg);
+}
+
+.slot-right {
+  right: 0;
+  transform-origin: left center;
+  transform: translateZ(2px) rotateY(-7deg);
+}
+
+.is-closed-cover .slot-right {
+  transform: translateZ(2px) rotateY(0deg);
+}
+
+.is-empty-cover-slot {
+  pointer-events: none;
+}
+
+.page-card-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(62, 42, 32, 0.14),
+    0 1px 3px rgba(62, 42, 32, 0.1);
+  border: 1px solid rgba(164, 134, 114, 0.28);
+}
+
+.slot-left .page-card-shell {
+  border-radius: 10px 3px 3px 10px;
+}
+
+.slot-right .page-card-shell {
+  border-radius: 3px 10px 10px 3px;
+}
+
+/* Clickable page corner curl affordance */
+.corner-turn-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 12;
+  transition: background 0.2s ease;
+}
+
+.corner-turn-zone.is-right {
+  right: 0;
+}
+
+.corner-turn-zone.is-right:hover {
+  background: linear-gradient(
+    270deg,
+    rgba(255, 248, 236, 0.45) 0%,
+    rgba(255, 248, 236, 0) 100%
+  );
+}
+
+.corner-turn-zone.is-left {
+  left: 0;
+}
+
+.corner-turn-zone.is-left:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 248, 236, 0.45) 0%,
+    rgba(255, 248, 236, 0) 100%
+  );
+}
+
+/* Subtle crisp page cross-fade without any clunky 3D flip shake */
+.page-fade-in {
+  animation: pageSoftFade 0.22s ease-out;
+}
+
+@keyframes pageSoftFade {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Endpaper Board */
+.endpaper-board {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, #efe4d4 0%, #e4d4be 100%);
+  padding: 26px;
+  display: flex;
+}
+
+.endpaper-inner {
+  flex: 1;
+  border: 1px dashed rgba(154, 121, 98, 0.42);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.endpaper-script {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: #775a4d;
+}
+
+.endpaper-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 114, 96, 0.32);
+  background: rgba(255, 251, 245, 0.85);
+  color: #533c33;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.endpaper-add-btn:hover {
+  background: #fffdf9;
+}
+
+/* Desk Edge Prev/Next Buttons */
+.desk-edge-nav,
+.nav-circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(154, 118, 98, 0.25);
+  background: rgba(255, 251, 246, 0.86);
+  backdrop-filter: blur(8px);
+  color: #4f3a32;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(64, 42, 32, 0.1);
+  transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.desk-edge-nav:hover:not(:disabled),
+.nav-circle-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #fffdf9;
+}
+
+.desk-edge-nav:disabled,
+.nav-circle-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* Bottom Controls */
+.flipbook-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.nav-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 118, 98, 0.24);
+  background: rgba(255, 251, 246, 0.82);
+  color: #4f3a32;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.nav-pill-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.spread-dots-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(145, 112, 95, 0.3);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.spread-dot.is-active {
+  width: 22px;
+  background: #a54851;
+}
+
+.spread-indicator {
+  font-size: 0.76rem;
+  color: #7c6054;
+  font-weight: 500;
+}
+
+/* Mobile Single-Page View */
+.mobile-book-shell {
+  position: relative;
+  width: min(92vw, 430px);
+  height: min(69vh, 570px);
+  min-height: 410px;
+  perspective: 1400px;
+  display: flex;
+  animation: mobileBookFloat 5.4s ease-in-out infinite;
+}
+
+@keyframes mobileBookFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.mobile-book-spine {
+  width: 12px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #882f3f, #bc5566);
+  box-shadow: -2px 6px 16px rgba(56, 26, 30, 0.24);
+}
+
+.mobile-page-sheet {
+  flex: 1;
+  border-radius: 0 10px 10px 0;
+  overflow: hidden;
+  border: 1px solid rgba(164, 134, 114, 0.3);
+  box-shadow: 0 12px 28px rgba(62, 42, 32, 0.16);
+}
+
+.mobile-flip-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  right: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  z-index: 20;
+  pointer-events: none;
+  transition: transform 0.62s cubic-bezier(0.32, 0.06, 0.22, 1);
+}
+
+.mobile-flip-sheet.dir-next {
+  transform: translateZ(10px) rotateY(0deg);
+}
+
+.mobile-flip-sheet.dir-next.is-animating {
+  transform: translateZ(10px) rotateY(-172deg);
+}
+
+.mobile-flip-sheet.dir-prev {
+  transform: translateZ(10px) rotateY(-172deg);
+}
+
+.mobile-flip-sheet.dir-prev.is-animating {
+  transform: translateZ(10px) rotateY(0deg);
+}
+
+.mobile-flip-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 10px 10px 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 14px 32px rgba(48, 24, 28, 0.24);
+}
+
+.mobile-flip-face.is-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(155deg, #f9efe6 0%, #efddd2 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-3d-rig,
+  .flipping-sheet,
+  .flipbook-stage {
+    transition-duration: 0.05s !important;
+    animation: none !important;
+  }
+}

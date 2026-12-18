@@ -1,0 +1,242 @@
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Opaque rosy-blush paper shield sits at z-index: 1 above the hidden YouTube audio iframe (z-index: 0) */
+.app-paper-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+      circle at 22% 16%,
+      rgba(255, 250, 251, 0.96) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 80% 84%,
+      rgba(244, 184, 194, 0.24) 0%,
+      transparent 56%
+    ),
+    linear-gradient(158deg, #fff6f7 0%, #fdebed 54%, #fae0e4 100%);
+}
+
+.keepsake-scroll-signature {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 6px 16px 22px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  color: rgba(110, 68, 74, 0.78);
+}
+
+/* Subtle Film Grain Texture Overlay */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Top Floating Stationery Bar */
+.top-toolbar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(14px, 3vw, 28px) 4px;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar-brand {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-style: italic;
+  color: #4f3830;
+}
+
+@media (min-width: 900px) {
+  .toolbar-brand {
+    display: inline-flex;
+  }
+}
+
+.toolbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 118, 98, 0.26);
+  background: rgba(255, 251, 246, 0.82);
+  backdrop-filter: blur(8px);
+  color: #4c362e;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(64, 42, 32, 0.06);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.toolbar-pill:hover {
+  transform: translateY(-1px);
+  background: #fffdf9;
+  border-color: rgba(165, 72, 81, 0.36);
+}
+
+.toolbar-pill.is-accent {
+  background: #a54851;
+  border-color: #a54851;
+  color: #fffaf4;
+}
+
+.toolbar-pill.is-accent:hover {
+  background: #8e3b43;
+}
+
+.toolbar-pill.is-view-active {
+  background: rgba(74, 54, 46, 0.88);
+  border-color: rgba(74, 54, 46, 0.9);
+  color: #fffaf4;
+}
+
+.toolbar-pill-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(165, 72, 81, 0.14);
+  color: #963741;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Main Workspace */
+.notebook-workspace {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Toast Notification */
+.toast-banner {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(54, 38, 32, 0.92);
+  color: #fffaf3;
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 10px 26px rgba(32, 20, 16, 0.24);
+  animation: toastSlideUp 0.22s ease;
+}
+
+.toast-banner.is-error {
+  background: #9f2d39;
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Confirmation Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(42, 28, 22, 0.36);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.confirm-dialog {
+  width: min(92vw, 390px);
+  background: #fbf6ee;
+  border-radius: 16px;
+  border: 1px solid rgba(164, 130, 110, 0.3);
+  padding: 22px;
+  box-shadow: 0 24px 48px rgba(38, 24, 18, 0.24);
+}
+
+.confirm-dialog h3 {
+  margin: 0 0 8px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  color: #3d2c26;
+}
+
+.confirm-dialog p {
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  color: #6b5045;
+  line-height: 1.45;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm-actions button {
+  padding: 8px 15px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-cancel {
+  border: 1px solid rgba(164, 130, 110, 0.32);
+  background: #fffdf9;
+  color: #4f3a32;
+}
+
+.confirm-danger {
+  border: none;
+  background: #a53742;
+  color: #fffaf5;
+}
+
+@media (max-width: 600px) {
+  .toolbar-pill span.hide-sm {
+    display: none;
+  }
+}
