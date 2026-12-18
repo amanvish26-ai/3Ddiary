@@ -23,6 +23,7 @@ import './PageCanvas.css';
 interface PageCanvasProps {
   page: NotebookPage;
   pageNumberLabel?: string;
+  isLastPage?: boolean;
   side: 'left' | 'right' | 'single';
   customStickers: CustomStickerAsset[];
   selectedStickerId: string | null;
@@ -48,6 +49,7 @@ const FRAME_CYCLE: PhotoFrameStyle[] = ['polaroid', 'taped', 'deckled', 'clean']
 export const PageCanvas: React.FC<PageCanvasProps> = ({
   page,
   pageNumberLabel,
+  isLastPage = false,
   side,
   customStickers,
   selectedStickerId,
@@ -531,7 +533,7 @@ export const PageCanvas: React.FC<PageCanvasProps> = ({
             </div>
           )}
 
-          {page.id === 'page-more-to-come' && (
+          {isLastPage && (
             <div className="page-author-signature">
               <span>— From Aman Sharma ♥</span>
             </div>

@@ -181,6 +181,7 @@ export const Flipbook: React.FC<FlipbookProps> = ({
       <PageCanvas
         page={page}
         pageNumberLabel={label}
+        isLastPage={pageIndex === pages.length - 1}
         side={side}
         customStickers={customStickers}
         selectedStickerId={selectedStickerId}

@@ -7,11 +7,12 @@
   overflow-y: auto;
 }
 
-/* Opaque rosy-blush paper shield sits at z-index: 1 above the hidden YouTube audio iframe (z-index: 0) */
+/* Opaque rosy-blush paper shield sits at z-index: 1 above the hidden YouTube audio iframe */
 .app-paper-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1;
+  transform: translateZ(0);
   pointer-events: none;
   background: radial-gradient(
       circle at 22% 16%,

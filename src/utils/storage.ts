@@ -17,11 +17,39 @@ export function loadKeepsakeState(): KeepsakeState {
     const starterById = new Map(starter.pages.map((p) => [p.id, p]));
     const isOldVersion = (parsed.version ?? 1) < starter.version;
 
+    // For version < 7, use the refreshed curated keepsake pages while preserving Page 1's photo
+    if ((parsed.version ?? 1) < 7) {
+      const existingFirstPhoto = parsed.pages.find((p) => p.id === 'page-first-photo')?.photo;
+      const upgradedPages = starter.pages.map((seed) => {
+        if (seed.id === 'page-first-photo' && existingFirstPhoto?.dataUrl) {
+          return {
+            ...seed,
+            photo: existingFirstPhoto,
+          };
+        }
+        return seed;
+      });
+      const prevMeta = parsed.envelopeMeta ?? starter.envelopeMeta;
+      const shouldUpdateToLabel =
+        prevMeta.toLabel === 'For My Favorite Person' ||
+        prevMeta.toLabel === 'Something kept just for you';
+
+      return {
+        version: starter.version,
+        pages: upgradedPages,
+        customStickers: Array.isArray(parsed.customStickers) ? parsed.customStickers : [],
+        envelopeMeta: {
+          ...prevMeta,
+          toLabel: shouldUpdateToLabel ? 'For My Flawless Person' : prevMeta.toLabel,
+        },
+        updatedAt: Date.now(),
+      };
+    }
+
     const pages = parsed.pages.map((p) => {
       const seed = starterById.get(p.id);
       let nextPage = p;
 
-      // Always ensure Page 1 shows Adya's high-quality photo unless replaced with a custom upload
       if (p.id === 'page-first-photo') {
         const existingPhoto = p.photo ?? seed?.photo ?? null;
         if (existingPhoto && !existingPhoto.dataUrl) {
@@ -36,18 +64,13 @@ export function loadKeepsakeState(): KeepsakeState {
         }
       }
 
-      // Migrate starter pages to include enriched widgets, Love Story song, chips, and postmarks
       if (isOldVersion && seed) {
-        const shouldUpdateSong =
-          (parsed.version ?? 1) < 3 &&
-          p.id === 'page-dotted-memories' &&
-          (!nextPage.songTitle || nextPage.songTitle === 'Until I Found You');
         nextPage = {
           ...nextPage,
           widget: nextPage.widget ?? seed.widget,
           secretNote: nextPage.secretNote ?? seed.secretNote,
-          songTitle: shouldUpdateSong ? seed.songTitle : (nextPage.songTitle ?? seed.songTitle),
-          songArtist: shouldUpdateSong ? seed.songArtist : (nextPage.songArtist ?? seed.songArtist),
+          songTitle: nextPage.songTitle ?? seed.songTitle,
+          songArtist: nextPage.songArtist ?? seed.songArtist,
           chips: nextPage.chips ?? seed.chips,
           postmark: nextPage.postmark ?? seed.postmark,
         };
