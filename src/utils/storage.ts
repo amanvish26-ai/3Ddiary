@@ -17,14 +17,21 @@ export function loadKeepsakeState(): KeepsakeState {
     const starterById = new Map(starter.pages.map((p) => [p.id, p]));
     const isOldVersion = (parsed.version ?? 1) < starter.version;
 
-    // For version < 7, use the refreshed curated keepsake pages while preserving Page 1's photo
-    if ((parsed.version ?? 1) < 7) {
+    // For version < 8, use the refreshed curated keepsake pages while preserving custom photos
+    if ((parsed.version ?? 1) < 8) {
       const existingFirstPhoto = parsed.pages.find((p) => p.id === 'page-first-photo')?.photo;
+      const existingSecondPhoto = parsed.pages.find((p) => p.id === 'page-pressed-moments')?.photo;
       const upgradedPages = starter.pages.map((seed) => {
         if (seed.id === 'page-first-photo' && existingFirstPhoto?.dataUrl) {
           return {
             ...seed,
             photo: existingFirstPhoto,
+          };
+        }
+        if (seed.id === 'page-pressed-moments' && existingSecondPhoto?.dataUrl) {
+          return {
+            ...seed,
+            photo: existingSecondPhoto,
           };
         }
         return seed;
